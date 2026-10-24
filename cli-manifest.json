@@ -5202,6 +5202,255 @@
     "sourceFile": "brave/search.js"
   },
   {
+    "site": "captionhub",
+    "name": "captions",
+    "description": "Export native captions from the captured editor page to private JSON",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Capture session UUID"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/captions.js",
+    "sourceFile": "captionhub/captions.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "fill",
+    "description": "Create a private conflict-checked offline edit plan; live writes disabled",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Capture session UUID"
+      },
+      {
+        "name": "file",
+        "type": "str",
+        "required": true,
+        "help": "JSON with snapshotRevision and edits"
+      },
+      {
+        "name": "dry-run",
+        "type": "boolean",
+        "default": false,
+        "required": false,
+        "help": "Required; never sends updates"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/fill.js",
+    "sourceFile": "captionhub/fill.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "har-import",
+    "description": "Import a private offline HAR capture; report evidence without exposing credentials",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "file",
+        "type": "str",
+        "required": true,
+        "help": "Path to HAR file with response content"
+      },
+      {
+        "name": "url",
+        "type": "str",
+        "required": true,
+        "help": "TED caption-set URL"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/har-import.js",
+    "sourceFile": "captionhub/har-import.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "live-fill",
+    "description": "Disabled: authenticated save/readback/restore has not been verified",
+    "access": "write",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Existing private capture session UUID for target and storage"
+      },
+      {
+        "name": "browser-session",
+        "type": "str",
+        "required": true,
+        "help": "OpenCLI browser session containing the authenticated editor"
+      },
+      {
+        "name": "context",
+        "type": "str",
+        "required": true,
+        "help": "Explicit connected browser context ID from doctor"
+      },
+      {
+        "name": "tab",
+        "type": "str",
+        "required": true,
+        "help": "Exact editor targetId from browser open/tab list"
+      },
+      {
+        "name": "file",
+        "type": "str",
+        "required": true,
+        "help": "Reserved for future verified live edits"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/live.js",
+    "sourceFile": "captionhub/live.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "live-read",
+    "description": "Back up a fresh authenticated editor snapshot through an explicitly targeted browser bridge",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Existing private capture session UUID for target and storage"
+      },
+      {
+        "name": "browser-session",
+        "type": "str",
+        "required": true,
+        "help": "OpenCLI browser session containing the authenticated editor"
+      },
+      {
+        "name": "context",
+        "type": "str",
+        "required": true,
+        "help": "Explicit connected browser context ID from doctor"
+      },
+      {
+        "name": "tab",
+        "type": "str",
+        "required": true,
+        "help": "Exact editor targetId from browser open/tab list"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/live.js",
+    "sourceFile": "captionhub/live.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "probe",
+    "description": "Validate a TED CaptionHub URL and probe public access (no login or subtitle API)",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "url",
+        "type": "str",
+        "required": true,
+        "positional": true,
+        "help": "TED CaptionHub /projects/<id>/caption_sets/<id> URL"
+      },
+      {
+        "name": "offline",
+        "type": "bool",
+        "default": false,
+        "required": false,
+        "help": "Only parse the URL; make no network request"
+      }
+    ],
+    "columns": [
+      "projectId",
+      "captionSetId",
+      "status",
+      "httpStatus"
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/probe.js",
+    "sourceFile": "captionhub/probe.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "response-export",
+    "description": "Export one captured tenant response privately (raw evidence, not parsed captions)",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Capture session UUID"
+      },
+      {
+        "name": "entry",
+        "type": "str",
+        "required": true,
+        "help": "Entry index from status.evidence"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/response-export.js",
+    "sourceFile": "captionhub/response-export.js"
+  },
+  {
+    "site": "captionhub",
+    "name": "status",
+    "description": "Inspect an imported CaptionHub capture and parsed caption availability offline",
+    "access": "read",
+    "domain": "ted.captionhub.com",
+    "strategy": "local",
+    "browser": false,
+    "args": [
+      {
+        "name": "session",
+        "type": "str",
+        "required": true,
+        "help": "Capture session UUID from har-import"
+      }
+    ],
+    "defaultFormat": "json",
+    "type": "js",
+    "modulePath": "captionhub/status.js",
+    "sourceFile": "captionhub/status.js"
+  },
+  {
     "site": "chaoxing",
     "name": "assignments",
     "description": "学习通作业列表",
