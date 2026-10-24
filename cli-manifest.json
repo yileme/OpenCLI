@@ -5331,7 +5331,7 @@
   {
     "site": "captionhub",
     "name": "live-read",
-    "description": "Back up a fresh authenticated editor snapshot through an explicitly targeted browser bridge",
+    "description": "Back up a fresh authenticated editor snapshot through an explicitly targeted browser bridge and report whether the set is editable",
     "access": "read",
     "domain": "ted.captionhub.com",
     "strategy": "local",

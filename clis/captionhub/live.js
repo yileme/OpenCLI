@@ -4,7 +4,7 @@ import { cli, Strategy } from '@jackwener/opencli/registry';
 import { ArgumentError } from '@jackwener/opencli/errors';
 import { Page } from '../../dist/src/browser/page.js';
 import { loadCapture, writePrivate } from './_har.js';
-import { readLive } from './_live.js';
+import { readLive, editability } from './_live.js';
 
 const args = [
   { name: 'session', required: true, help: 'Existing private capture session UUID for target and storage' },
@@ -20,14 +20,14 @@ function context(kwargs) {
 }
 export const readCommand = cli({
   site: 'captionhub', name: 'live-read', access: 'read',
-  description: 'Back up a fresh authenticated editor snapshot through an explicitly targeted browser bridge',
+  description: 'Back up a fresh authenticated editor snapshot through an explicitly targeted browser bridge and report whether the set is editable',
   domain: 'ted.captionhub.com', strategy: Strategy.LOCAL, browser: false, defaultFormat: 'json', args,
   func: async kwargs => {
     const { dir, page, target } = context(kwargs);
     const snapshot = await readLive(page, target.url);
     const output = path.join(dir, `live-${randomUUID()}.json`);
     writePrivate(output, JSON.stringify(snapshot, null, 2));
-    return { output, live: true, cueCount: snapshot.captions.length, snapshotRevision: snapshot.snapshotRevision };
+    return { output, live: true, cueCount: snapshot.captions.length, snapshotRevision: snapshot.snapshotRevision, ...editability(snapshot) };
   },
 });
 // Fail closed until an authenticated save/readback/restore has been verified.

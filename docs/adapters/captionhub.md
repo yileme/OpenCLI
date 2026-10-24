@@ -74,7 +74,7 @@ CI=1 node dist/src/main.js captionhub probe \
 
 ## Privacy and storage
 
-Imports retain only tenant entries; CDN editor assets were inspected directly in the original private HAR and are not copied into Git or the filtered capture. Never commit real HARs, captions, plans or credentials. Session captures, exports, backups and plans are non-overwriting mode **600** files under `~/.opencli/captionhub/<UUID>/`, with mode **700** directories outside Git repositories. Symlinked storage is rejected and saved capture hashes are verified on load. No captured script is evaluated. JSON extraction uses Acorn only to locate the literal expression boundary, followed by JSON.parse.
+Imports retain only tenant entries; CDN editor assets were inspected directly in the original private HAR and are not copied into Git or the filtered capture. Never commit real HARs, captions, plans or credentials. Session captures, exports, backups and plans are non-overwriting mode **600** files under `~/.opencli/captionhub/<UUID>/`, with mode **700** directories outside Git repositories. A symlinked store (or a symlink anywhere inside it) is rejected, while platform-symlinked ancestors such as macOS `/var` and `/tmp` are tolerated so temporary stores remain usable; `.git` is refused on the whole path. Saved capture hashes are verified on load. No captured script is evaluated. JSON extraction uses Acorn only to locate the literal expression boundary, followed by JSON.parse.
 
 ## Validation
 
@@ -88,7 +88,7 @@ npm run check:typed-error-lint
 git diff --check
 ```
 
-The targeted suite passes 91 tests (67 CaptionHub, including 11 live-protocol synthetic tests; 24 WebCAT). Build, typecheck and typed-error lint also pass. No production edits were used as tests.
+The targeted suite passes 97 tests (73 CaptionHub — 17 URL/probe protocol, 22 caption parsing and plan safety, 18 HAR storage and evidence, 16 live protocol including the 5 live-read failure-classification cases; 24 WebCAT). Build, typecheck and typed-error lint also pass. No production edits were used as tests.
 
 ## Live bridge status: unverified
 
@@ -113,5 +113,19 @@ CI=1 ./dist/src/main.js captionhub live-read \
   --session b51623b6-2e5a-41a8-8787-1ba93f4ae344 \
   --browser-session captionhub-live --context CONTEXT_ID --tab TARGET_ID
 ```
+
+`live-read` reports `cueCount`, `snapshotRevision` and the non-throwing editability view (`editable` plus `blockingReasons` such as `caption_set_noedit`, `edit_captions_false`, `timeline_locked`), so the environment can be judged before any write protocol is trusted. It performs no write and no retry.
+
+Read failures are classified instead of surfacing raw browser strings, and each one names the next step:
+
+| Condition | Error | Meaning |
+| --- | --- | --- |
+| Bound tab is another URL | `ARGUMENT` | Wrong tab; no request was sent |
+| HTTP 401/403 | `AUTH_REQUIRED` | That tab is not signed in to TED CaptionHub |
+| Login page or redirect (no editor bootstrap) | `AUTH_REQUIRED` | Read reached a signed-out page; nothing was parsed |
+| Other non-2xx | `COMMAND_EXEC` | Editor refused the read; response not parsed |
+| Fetch never produced a response | `COMMAND_EXEC` | Offline, blocked, or redirected |
+
+The planning snapshot and the retained bootstrap come from a single parse, so lock and workflow checks cannot disagree with the cues they guard. Unrelated bridge failures (expired session, protocol errors) propagate unchanged rather than being mislabelled as auth problems.
 
 The future controlled write validation still needs a fresh private backup, one demonstrably unlocked cue, save/readback, and restore/readback on project `ce5348c24b88` / set `8c08bcc1b2d8`. Current-value checks include the bootstrap digest (including workflow/policies); readback permits server-derived word-count changes only on the edited cue. GET-before-PUT remains best-effort, not atomic concurrency protection. Keep general live fill disabled until live evidence and concurrency limitations are reviewed.

@@ -1,6 +1,7 @@
 import { ArgumentError, CommandExecutionError } from '@jackwener/opencli/errors';
 
-export const ORIGIN = 'https://ted.captionhub.com';
+export const CAPTIONHUB_DOMAIN = 'ted.captionhub.com';
+export const ORIGIN = `https://${CAPTIONHUB_DOMAIN}`;
 
 // Only the tenant and document URL shape observed during discovery are supported.
 export function parseCaptionSetUrl(input) {

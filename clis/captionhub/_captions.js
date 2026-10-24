@@ -9,8 +9,12 @@ import { loadCapture, STORE, writePrivate } from './_har.js';
 const fail = message => { throw new ArgumentError(message); };
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-// Parse JSON only. Never execute captured scripts, even in a VM.
-export function parseEditorPage(html, target) {
+export const BOOTSTRAP_MISSING = 'Expected exactly one captured editor bootstrap';
+
+// Locate the exactly-one bootstrap literal. JSON only: captured scripts are never executed,
+// even in a VM. Shared by the offline capture path and the authenticated live read so the
+// snapshot and the retained bootstrap can never come from two different parses.
+export function readBootstrap(html, target) {
   const matches = [];
   for (const script of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
     const re = /window\.__INITIAL_PACK_DATA__\.edit_captions\s*=\s*/g;
@@ -22,7 +26,7 @@ export function parseEditorPage(html, target) {
       } catch { fail('Editor bootstrap is not literal JSON'); }
     }
   }
-  if (matches.length !== 1) fail('Expected exactly one captured editor bootstrap');
+  if (matches.length !== 1) fail(BOOTSTRAP_MISSING);
   const data = matches[0], set = data?.caption_set;
   if (set?.slug !== target.captionSetId || set?.project_slug !== target.projectId || !Number.isSafeInteger(set.id)) fail('Editor bootstrap belongs to a different caption set');
   if (!Array.isArray(data.captions)) fail('Editor bootstrap has no captions array');
@@ -33,8 +37,13 @@ export function parseEditorPage(html, target) {
         typeof cue.text !== 'string' || !cue.document_json || typeof cue.document_json !== 'object') fail('Invalid or duplicate captured cue');
     seen.add(cue.id);
   }
+  if (!(set.project?.ticks_per_second > 0) || !(set.project?.ticks_per_frame > 0)) fail('Missing native frame timebase');
+  return data;
+}
+
+function snapshotOf(data, target) {
+  const set = data.caption_set;
   const project = set.project;
-  if (!(project?.ticks_per_second > 0) || !(project?.ticks_per_frame > 0)) fail('Missing native frame timebase');
   return {
     format: 'captionhub-captions-v1', target, source: 'captured_editor_page', live: false,
     captionSet: { id: set.id, slug: set.slug, projectId: set.project_id, projectSlug: set.project_slug,
@@ -46,6 +55,16 @@ export function parseEditorPage(html, target) {
     captions: data.captions,
     snapshotRevision: hash({ caption_set: set, captions: data.captions, policies: data.policies }),
   };
+}
+
+// One parse, two views: the planning snapshot and the raw bootstrap kept for lock/workflow checks.
+export function parseBootstrap(html, target) {
+  const bootstrap = readBootstrap(html, target);
+  return { snapshot: snapshotOf(bootstrap, target), bootstrap };
+}
+
+export function parseEditorPage(html, target) {
+  return parseBootstrap(html, target).snapshot;
 }
 
 export function readCapturedCaptions(session, store = STORE) {
