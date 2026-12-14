@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { parseExpressionAt } from 'acorn';
+import { parseExpressionAt } from '@jackwener/opencli/vendor/acorn';
 import { ArgumentError } from '@jackwener/opencli/errors';
 import { loadCapture, STORE, writePrivate } from './_har.js';
 

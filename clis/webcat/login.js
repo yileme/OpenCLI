@@ -18,7 +18,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ArgumentError, CommandExecutionError, TimeoutError } from '@jackwener/opencli/errors';
 import { cli, Strategy } from '@jackwener/opencli/registry';
-import WebSocket from 'ws';
+import WebSocket from '@jackwener/opencli/vendor/ws';
 import { readEgoPage, selectWebcatBrowser } from './_browser.js';
 import {
   WEBCAT_DOMAIN,

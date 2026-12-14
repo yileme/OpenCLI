@@ -28,7 +28,9 @@
     "./download/article-download": "./dist/src/download/article-download.js",
     "./download/media-download": "./dist/src/download/media-download.js",
     "./download/progress": "./dist/src/download/progress.js",
-    "./pipeline": "./dist/src/pipeline/index.js"
+    "./pipeline": "./dist/src/pipeline/index.js",
+    "./vendor/acorn": "./dist/src/vendor/acorn.js",
+    "./vendor/ws": "./dist/src/vendor/ws.js"
   },
   "files": [
     "dist/src/",
