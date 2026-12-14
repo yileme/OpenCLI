@@ -2,7 +2,8 @@
  * `opencli webcat login` — capture a WebCAT session for the CLI.
  *
  * WebCAT authenticates with iol8.com cookies, so the CLI needs them once.
- * This command launches Chrome with its own profile (reused on later runs),
+ * By default, capture only p1 in an explicitly selected ego-lite TaskSpace.
+ * Explicit Chrome options launch Chrome with its own profile, which
  * waits until you are signed in *and* have a task document open, then stores
  * the cookie jar plus the task key (`ck`) in ~/.opencli/webcat.json.
  *
@@ -18,6 +19,7 @@ import * as path from 'node:path';
 import { ArgumentError, CommandExecutionError, TimeoutError } from '@jackwener/opencli/errors';
 import { cli, Strategy } from '@jackwener/opencli/registry';
 import WebSocket from 'ws';
+import { readEgoPage, selectWebcatBrowser } from './_browser.js';
 import {
   WEBCAT_DOMAIN,
   WEBCAT_WEB_ORIGIN,
@@ -180,24 +182,44 @@ export const command = cli({
   site: 'webcat',
   name: 'login',
   access: 'write',
-  description: 'Launch/harvest a Chrome session for the WebCAT (云译客) editor and save the CLI session',
+  description: 'Capture a WebCAT session from ego-lite (default) or explicitly selected Chrome',
   domain: WEBCAT_DOMAIN,
   strategy: Strategy.LOCAL,
   browser: false,
   args: [
     { name: 'url', positional: true, help: 'WebCAT editor URL to open (must contain ?ck=...); defaults to the WebCAT home page' },
+    { name: 'browser', help: 'Browser: ego-lite (default) or chrome; explicit --cdp/--chrome/--profile retain their existing behavior' },
+    { name: 'space', type: 'int', help: 'Existing agent-owned ego-lite TaskSpace ID; only its p1 is used' },
+    { name: 'check', type: 'bool', default: false, help: 'Check the ego-lite page connection without reading cookies or saving a session' },
     { name: 'cdp', help: 'Reuse a running Chrome DevTools endpoint, e.g. http://127.0.0.1:9222' },
     { name: 'chrome', help: 'Path to the Chrome/Chromium binary used for the login window' },
     { name: 'profile', help: `Chrome profile directory for the login window (default: ${DEFAULT_PROFILE_DIR})` },
     { name: 'timeout', type: 'int', default: DEFAULT_TIMEOUT_SECONDS, help: 'Maximum seconds to wait for sign-in plus an open task document' },
     { name: 'close', type: 'bool', default: false, help: 'Close the Chrome window once the session is captured' },
   ],
-  columns: ['status', 'ck', 'cookies', 'docId', 'taskId', 'session_file'],
+  columns: ['status', 'browser', 'space', 'page', 'url', 'title', 'ck', 'cookies', 'docId', 'taskId', 'session_file'],
   func: async (kwargs) => {
     const timeoutSeconds = Number(kwargs.timeout ?? DEFAULT_TIMEOUT_SECONDS);
     if (!Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0) throw new ArgumentError('--timeout must be a positive number of seconds');
     const requestedUrl = String(kwargs.url ?? '').trim();
     const cdpEndpoint = String(kwargs.cdp ?? '').trim();
+
+    const browser = selectWebcatBrowser(kwargs);
+    if (browser === 'ego-lite') {
+      const page = await readEgoPage(kwargs);
+      if (kwargs.check === true) return page;
+      const candidate = parseEditorUrl(page.url);
+      const cookies = normalizeCookies(page.cookies);
+      if (!cookies.length) throw new CommandExecutionError('No WebCAT cookies on p1. Sign in through ego-browser, resume your TaskSpace, and rerun login.');
+      const session = { baseUrl: candidate.origin, ...candidate, cookies };
+      const detail = await getTaskDetail(session);
+      const saved = saveSession({ ...session, docId: detail.docId, taskId: detail.taskId, userCasId: detail.userCasId });
+      return {
+        status: 'session_saved', ck: saved.ck,
+        cookies: saved.cookies.map((cookie) => cookie.name).join(','),
+        docId: saved.docId, taskId: saved.taskId, session_file: getWebcatSessionFile(),
+      };
+    }
 
     let wsUrl;
     let launched = false;

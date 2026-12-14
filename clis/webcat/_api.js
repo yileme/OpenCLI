@@ -51,7 +51,7 @@ export function getWebcatSessionFile() {
 }
 
 function sessionHint() {
-  return `Run \`opencli webcat login\` (opens a Chrome window you sign in with) or \`opencli webcat open "<editor url>"\`.`;
+  return `Run \`opencli webcat login\` (use --space <TaskSpace ID> for ego-lite, or --browser chrome) or \`opencli webcat open "<editor url>"\`.`;
 }
 
 export function createWebcatAuthError(message) {

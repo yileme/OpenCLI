@@ -14,7 +14,9 @@ See **[docs/adapters/webcat.md](docs/adapters/webcat.md)** for the full guide.
 npm install && npm run build          # builds dist/ and cli-manifest.json
 alias opencli="node $(pwd)/dist/src/main.js"
 
-opencli webcat login                  # opens Chrome: sign in + open your task
+ego-browser skill                    # follow the installed guide to prepare your TaskSpace/p1
+opencli webcat login --space 27        # use your own TaskSpace ID; reuse ego-lite p1
+# opencli webcat login --browser chrome  # explicitly opt into a Chrome login window
 opencli webcat status                 # shows doc / progress
 opencli webcat sentences --filter untranslated --strip-html --out /tmp/seg.jsonl
 
@@ -31,6 +33,10 @@ opencli webcat submit                 # add --yes to actually submit
 — read/write access is enforced per command, `fill` verifies every write by
 re-reading, locked segments are skipped unless forced, and `submit` is a
 preview unless `--yes`.
+
+The default WebCAT login uses an existing, agent-controlled ego-lite TaskSpace;
+it does not launch Chrome or inspect other spaces. See the guide for setup,
+connection checks, and explicit Chrome/CDP options.
 
 Everything else in this repository (browser bridge, 170+ site adapters,
 skills) is upstream OpenCLI, unchanged. Upstream README: [README.md](README.md) /

@@ -20,17 +20,49 @@ screen-scraped, so translations you write appear in the real editor instantly.
 
 ## Setup (once)
 
-```sh
-# 1. Login: opens a Chrome window (its own profile), sign in to iol8.com and
-#    open the task document you want. The CLI watches until the doc is open.
-opencli webcat login
+The default browser is **ego-lite**. Install its `ego-browser` CLI, run
+`ego-browser skill`, and follow the installed guide to prepare a TaskSpace for
+this task. The CLI only uses `p1` in the numeric TaskSpace you explicitly select;
+it does not enumerate other spaces, take control from the user, navigate, or
+close the browser. Pass the current ID each time (the `27` below is an example).
 
-# Reuse an already-running debug Chrome instead of launching one:
+```sh
+# Run from this checkout after npm run build:
+node dist/src/main.js webcat login --space 27 --check -f json
+node dist/src/main.js webcat login --space 27 -f json
+
+# Equivalent commands when using an installed copy containing this change:
+opencli webcat login --space 27 --check  # connection only; no cookies/session writes
+opencli webcat login --space 27          # capture the signed-in WebCAT editor on p1
+
+# Explicitly launch Chrome with its own persistent profile:
+opencli webcat login --browser chrome
+# Existing explicit settings retain their behavior:
+opencli webcat login --chrome "/path/to/chrome" --profile "/path/to/profile"
 opencli webcat login --cdp http://127.0.0.1:9222
 
-# 2. Later, switch tasks by pasting a fresh editor URL from your browser:
+# Later, switch tasks by pasting a fresh editor URL:
 opencli webcat open "https://webcat-dl.iol8.com/?ck=<...>&splitIndex=0#/project"
 ```
+
+For ego-lite, navigate `p1` using the installed guide before capturing a session.
+If sign-in needs human input, hand off the space with `task.handOff()` and resume
+only after confirmation using that guide; `webcat login` does not bypass ownership.
+The page must be an HTTPS iol8.com editor URL containing `ck`. Capture reads only
+cookies applicable to that page and validates the task through the existing API.
+`--check` works with a local synthetic page too and returns its URL/title without
+reading cookies, calling WebCAT, or writing a session. Finish your own TaskSpace
+separately with `task.finish({ keep: [] })` when done, or keep the result page as
+directed by the guide when the user needs to continue working.
+
+A missing `--space`, unavailable ego-browser, or inaccessible space is an error;
+there is **no automatic Chrome fallback**. Use `--browser chrome` to opt in.
+Existing `--cdp` takes precedence over Chrome path/profile settings; explicit
+`--chrome` or `--profile` still selects the Chrome path. Conflicting ego-lite and
+Chrome options are rejected. URL arguments and `--close` apply to Chrome, not
+the reused ego-lite page; `--space` and `--check` apply only to ego-lite.
+Building this checkout updates its local CLI/manifest, not a separate global
+`opencli` installation. No change to unrelated OpenCLI browser commands is needed.
 
 Session is stored at `~/.opencli/webcat.json` (mode 0600). Sessions expire when
 WebCAT logs you out; rerun `login`, or `open` with `--cookie "ck=...; CASID=..."`.

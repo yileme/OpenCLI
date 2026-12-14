@@ -39549,7 +39549,7 @@
   {
     "site": "webcat",
     "name": "login",
-    "description": "Launch/harvest a Chrome session for the WebCAT (云译客) editor and save the CLI session",
+    "description": "Capture a WebCAT session from ego-lite (default) or explicitly selected Chrome",
     "access": "write",
     "domain": "webcat-dl.iol8.com",
     "strategy": "local",
@@ -39561,6 +39561,25 @@
         "required": false,
         "positional": true,
         "help": "WebCAT editor URL to open (must contain ?ck=...); defaults to the WebCAT home page"
+      },
+      {
+        "name": "browser",
+        "type": "str",
+        "required": false,
+        "help": "Browser: ego-lite (default) or chrome; explicit --cdp/--chrome/--profile retain their existing behavior"
+      },
+      {
+        "name": "space",
+        "type": "int",
+        "required": false,
+        "help": "Existing agent-owned ego-lite TaskSpace ID; only its p1 is used"
+      },
+      {
+        "name": "check",
+        "type": "bool",
+        "default": false,
+        "required": false,
+        "help": "Check the ego-lite page connection without reading cookies or saving a session"
       },
       {
         "name": "cdp",
@@ -39597,6 +39616,11 @@
     ],
     "columns": [
       "status",
+      "browser",
+      "space",
+      "page",
+      "url",
+      "title",
       "ck",
       "cookies",
       "docId",
